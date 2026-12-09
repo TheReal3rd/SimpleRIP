@@ -1,38 +1,31 @@
+-- Wow... Lua has no loop continue...
+
 local numPrimes = 10
 
-local primes = {}
+local function isPrime(n)
+    if n <= 1 then return false end
+    if n <= 3 then return true end
+    if n % 2 == 0 or n % 3 == 0 then return false end
 
--- Create the range.
-for x = numPrimes, 1, -1 do
-    if x <= 1 then
-        break
-    end
-
-    local isPrime = true
-    local xSQRT = math.sqrt(x) + 1
-    for i, 2, xSQRT, 1 do
-        if x % i == 0 then
-            isPrime = false
-        
+    local limit = math.sqrt(n)
+    for i = 5, limit, 6 do
+        if n % i == 0 or n % (i + 2) == 0 then
+            return false
         end
     end
-
+    return true
 end
 
---[[ TODO
-for x in range(primeRange, 0, -1):
-    if x <= 1:
-        break
-                
-    isPrime = True
-    for i in range(2, int(math.sqrt(x)) + 1):
-        if x % i == 0:
-            isPrime = False
-            continue
+local function getPrimesInRange(start, finish)
+    local primes = {}
 
-end = time.time()
-print(f"Traditional - Execution time: {end - start:.4f} seconds")
- 
+    for i = start, finish do
+        if isPrime(i) then
+            table.insert(primes, i)
+        end
+    end
+    return primes
+end
 
-]]
-
+local primes = getPrimesInRange(1, 10)
+print("Primes: " .. table.concat(primes, ", ")) -- Good example for a array being printed to console.
