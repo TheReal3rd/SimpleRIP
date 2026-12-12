@@ -1,0 +1,16 @@
+// Indexes start at 0.
+scores ← [18, 24, 15, 30]
+best ← scores[0]
+FOR EACH score IN scores
+  IF score > best THEN
+    best ← score
+  END IF
+END FOR
+OUTPUT "Best score:", best
+OUTPUT "How many:", LENGTH(scores)
+
+words ← []
+APPEND(words, "pseudocode")
+APPEND(words, "runs")
+OUTPUT words
+OUTPUT UPPER(words[0])

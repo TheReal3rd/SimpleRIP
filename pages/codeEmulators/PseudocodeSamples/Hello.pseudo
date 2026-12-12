@@ -1,0 +1,12 @@
+// Press Run or Ctrl+Enter. Escape stops the program.
+// Open Help for the language.
+
+name ← INPUT("Enter your name: ")
+OUTPUT "Hello", name
+
+age ← INT(INPUT("How old are you? "))
+IF age >= 18 THEN
+  OUTPUT "You are an adult."
+ELSE
+  OUTPUT "You are", 18 - age, "years from 18."
+END IF

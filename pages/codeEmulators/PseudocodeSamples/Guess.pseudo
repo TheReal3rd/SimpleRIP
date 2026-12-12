@@ -1,0 +1,15 @@
+secret ← RANDOM(1, 50)
+tries ← 0
+OUTPUT "Guess the number from 1 to 50."
+
+REPEAT
+  guess ← INT(INPUT("Your guess: "))
+  tries ← tries + 1
+  IF guess < secret THEN
+    OUTPUT "Too low."
+  ELSE IF guess > secret THEN
+    OUTPUT "Too high."
+  ELSE
+    OUTPUT "Correct in", tries, "tries."
+  END IF
+UNTIL guess = secret

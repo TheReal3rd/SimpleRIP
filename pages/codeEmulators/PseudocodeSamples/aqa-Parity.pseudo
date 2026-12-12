@@ -1,0 +1,8 @@
+a ← 4
+IF (a MOD 2) = 0 THEN
+  OUTPUT "even"
+ELSE
+  OUTPUT "odd"
+ENDIF
+name ← USERINPUT
+OUTPUT name

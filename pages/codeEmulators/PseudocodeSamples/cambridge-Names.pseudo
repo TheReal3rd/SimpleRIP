@@ -1,0 +1,4 @@
+DECLARE Names : ARRAY[1:2] OF STRING
+Names[1] ← "Ali"
+OUTPUT Names[1]
+OUTPUT MID("ABCDEFGH", 2, 3)

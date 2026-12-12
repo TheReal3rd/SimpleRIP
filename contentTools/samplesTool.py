@@ -16,49 +16,64 @@ SECTIONS = [
         "title": "Lua Samples",
         "extensions": {".lua"},
         "kind": "lua",
-        "EditorPath" : "/pages/codeEmulators/luaEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/luaEditor.html#{nested}",
+        "colour" : "#7CFC98"
     },
     {
         "dir": "../pages/codeEmulators/PythonSamples",
         "title": "Python Samples",
         "extensions": {".py"},
         "kind": "python",
-        "EditorPath" : "/pages/codeEmulators/pythonEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/pythonEditor.html#{nested}",
+        "colour": "#ffd166"
     },
     {
         "dir": "../pages/codeEmulators/ThreeSamples",
         "title": "Three.js Samples",
         "extensions": {".js"},
         "kind": "three",
-        "EditorPath" : "/pages/codeEmulators/threeEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/threeEditor.html#{nested}",
+        "colour" : "#7bdff2"
     },
     {
         "dir": "../pages/codeEmulators/PixiJSSamples",
         "title": "Pixi.js Samples",
         "extensions": {".js"},
         "kind": "pixi",
-        "EditorPath" : "/pages/codeEmulators/pixiEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/pixiEditor.html#{nested}",
+        "colour" : "#f800fd"
     },
     {
         "dir": "../pages/codeEmulators/JavascriptSamples",
         "title": "Javascript Samples",
         "extensions": {".js"},
         "kind": "javascript",
-        "EditorPath" : "/pages/codeEmulators/javascriptEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/javascriptEditor.html#{nested}",
+        "colour" : "#cfd710"
     },
     {
         "dir": "../pages/codeEmulators/CSamples",
         "title": "C Samples",
         "extensions": {".c"},
         "kind": "c",
-        "EditorPath" : "/pages/codeEmulators/cEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/cEditor.html#{nested}",
+        "colour" : "##0059fd"
     },
     {
         "dir": "../pages/codeEmulators/PixelSamples",
         "title": "Pixel Samples",
         "extensions": {".js"},
         "kind": "pixel",
-        "EditorPath" : "/pages/codeEmulators/javascriptCanvasEditor.html#{nested}"
+        "editorPath" : "/pages/codeEmulators/javascriptCanvasEditor.html#{nested}",
+        "colour" : "#00fdbb"
+    },
+    {
+        "dir": "../pages/codeEmulators/PseudocodeSamples",
+        "title": "Pseudocode Samples",
+        "extensions": {".pseudo"},
+        "kind": "pseudo",
+        "editorPath" : "/pages/codeEmulators/pseudocodeEditor.html#{nested}",
+        "colour" : "#fd5900"
     },
 ]
 
@@ -81,8 +96,8 @@ def href_for(section: dict, path: Path) -> str:
 
     nested = path.relative_to(ROOT / section["dir"]).with_suffix("").as_posix()
 
-    if "EditorPath" in section.keys():
-        return section["EditorPath"].format(nested=nested)
+    if "editorPath" in section.keys():
+        return section["editorPath"].format(nested=nested)
 
     return rel
 
@@ -116,10 +131,20 @@ def render_section(section: dict) -> str:
     </section>
 """
 
+def applyColours() -> str:
+    result = ""
+    for section in SECTIONS: 
+        langKind = section["kind"]
+        langColour = section["colour"]
+        common = f""".section[data-kind="{langKind}"] li a {{ color: {langColour}; }}\n"""
+        result += common
+    return result
+
 
 def generate() -> str:
     sections_html = "\n".join(render_section(s) for s in SECTIONS)
     total = sum(len(collect_files(s)) for s in SECTIONS)
+    colours = applyColours()
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -235,9 +260,7 @@ li a:hover {{
     font-size: 12px;
 }}
 
-.section[data-kind="lua"] li a {{ color: #7CFC98; }}
-.section[data-kind="python"] li a {{ color: #ffd166; }}
-.section[data-kind="three"] li a {{ color: #7bdff2; }}
+{colours}
 </style>
 </head>
 <body>

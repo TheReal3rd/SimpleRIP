@@ -1,0 +1,25 @@
+OUTPUT "Counting"
+FOR i FROM 1 TO 5
+  OUTPUT i
+END FOR
+
+total ← 0
+n ← 1
+WHILE n <= 5
+  total ← total + n
+  n ← n + 1
+END WHILE
+OUTPUT "Sum of 1 to 5 is", total
+
+OUTPUT "FizzBuzz"
+FOR i FROM 1 TO 20
+  IF i MOD 15 = 0 THEN
+    OUTPUT "FizzBuzz"
+  ELSE IF i MOD 3 = 0 THEN
+    OUTPUT "Fizz"
+  ELSE IF i MOD 5 = 0 THEN
+    OUTPUT "Buzz"
+  ELSE
+    OUTPUT i
+  END IF
+END FOR

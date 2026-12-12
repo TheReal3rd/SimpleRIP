@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pseudocode Executor</title>
+  <link rel="stylesheet" href="/pages/codeEmulators/Libraries/PseudocodeRuntime/ide.css" data-pseudocode-executor="true" />
+  <style>
+    html, body, #app { height: 100%; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    // Load the library from the server, not from an older cached copy.
+    // A cached parser treats BEGIN as a name, so the BCS sample fails.
+    const pathCommon = "/pages/codeEmulators/Libraries/PseudocodeRuntime/"
+    const files = [
+      'errors.js',
+      'values.js',
+      'samples.js',
+      'builtins.js',
+      'dialects.js',
+      'lexer.js',
+      'parser.js',
+      'interpreter.js',
+      'execute.js',
+      'worker.js',
+      'ide.js',
+      'index.js',
+    ];
+    const base = new URL(pathCommon, import.meta.url);
+    const stamp = Date.now();
+    const texts = new Map();
+    await Promise.all(files.map(async (file) => {
+      const url = new URL(file, base);
+      url.searchParams.set('t', String(stamp));
+      const response = await fetch(url, { cache: 'reload' });
+      if (!response.ok) throw new Error(`Could not load ${file}`);
+      texts.set(file, await response.text());
+    }));
+
+    const blobs = new Map();
+    for (const file of files) {
+      let code = texts.get(file).replace(/from '(\.\/[^']+\.js)'/g, (match, spec) => {
+        const href = blobs.get(spec.slice(2));
+        return href ? `from '${href}'` : match;
+      });
+      if (file === 'ide.js') {
+        const workerUrl = blobs.get('worker.js');
+        code = code.replace("new URL('./worker.js', import.meta.url)", JSON.stringify(workerUrl));
+        code = code.replaceAll('import.meta.url', JSON.stringify(new URL('ide.js', base).href));
+      }
+      blobs.set(file, URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    }
+
+    const { createPseudocodeIDE } = await import(blobs.get('index.js'));
+    createPseudocodeIDE(document.querySelector('#app'));
+  </script>
+</body>
+</html>
