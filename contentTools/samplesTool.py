@@ -28,6 +28,14 @@ SECTIONS = [
         "colour": "#ffd166"
     },
     {
+        "dir": "../pages/codeEmulators/PyGameSamples",
+        "title": "PyGame Samples",
+        "extensions": {".py"},
+        "kind": "pygame",
+        "editorPath" : "/pages/codeEmulators/pyGameWebIDE.html#{nested}",
+        "colour": "#748ffc"
+    },
+    {
         "dir": "../pages/codeEmulators/ThreeSamples",
         "title": "Three.js Samples",
         "extensions": {".js"},

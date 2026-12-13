@@ -1,15 +1,7 @@
 (function () {
     "use strict";
 
-    var SAMPLES = [
-        ["playground", "Playground"],
-        ["paint", "Paint"],
-        ["sprites", "Sprites"],
-        ["snake", "Snake"],
-        ["poster", "Poster"],
-        ["image", "Images"],
-        ["askname", "Ask for a name"],
-    ];
+    var starterCode = "import pygame\npygame.init()\nscreen = pygame.display.set_mode((640, 400))\npygame.display.set_caption(\"Pygame\")\nprint(\"pygame is ready\")\n";
 
     var editor = null;
     var runnerWorker = null;
@@ -29,15 +21,7 @@
     var stageHost = document.getElementById("screenHost");
     var captionEl = document.getElementById("caption");
     var term = document.getElementById("terminal");
-    var sampleSelect = document.getElementById("sampleSelect");
     var assetList = document.getElementById("assetList");
-
-    SAMPLES.forEach(function (item) {
-        var option = document.createElement("option");
-        option.value = item[0];
-        option.textContent = item[1];
-        sampleSelect.appendChild(option);
-    });
 
     function writeOut(text, kind) {
         var span = document.createElement("span");
@@ -56,7 +40,6 @@
         isRunning = running;
         document.getElementById("runBtn").disabled = running;
         document.getElementById("stopBtn").disabled = !running;
-        document.getElementById("runState").textContent = running ? "Running" : "Ready";
     }
 
     function ensureAudio() {
@@ -659,31 +642,28 @@
         runnerWorker.postMessage(message, [offscreen].concat(payload.transfers));
     }
 
-    async function loadSample(name) {
-        var response = await fetch("PyGameSamples/"+ name + ".py");
-        if (!response.ok) throw new Error("Sample not found");
-        return response.text();
-    }
+    function hashProjectLoad() {
+        var projectName = window.location.hash.substring(1);
+        if (!projectName) {
+            return Promise.resolve(starterCode);
+        }
 
-    function selectSample(name, pushHash) {
-        var known = SAMPLES.some(function (item) { return item[0] === name; });
-        var chosen = known ? name : "playground";
-        sampleSelect.value = chosen;
-        if (pushHash) history.replaceState(null, "", "#" + chosen);
-        loadSample(chosen).then(function (code) {
-            if (editor) editor.setValue(code);
-            else window.__pendingCode = code;
-        }).catch(function () {
-            writeOut("Could not load the " + chosen + " sample.\n", "error");
-        });
+        var file = "/pages/codeEmulators/PyGameSamples/" + projectName + ".py";
+        return fetch(file)
+            .then(function (res) {
+                if (!res.ok) throw new Error("File not found");
+                return res.text();
+            })
+            .catch(function () {
+                return starterCode;
+            });
     }
-
-    sampleSelect.addEventListener("change", function () {
-        selectSample(sampleSelect.value, true);
-    });
 
     window.addEventListener("hashchange", function () {
-        selectSample(window.location.hash.replace(/^#/, ""), false);
+        hashProjectLoad().then(function (code) {
+            if (editor) editor.setValue(code);
+            else window.__pendingCode = code;
+        });
     });
 
     document.getElementById("textFileInput").addEventListener("change", function (event) {
@@ -740,13 +720,9 @@
     };
     require.config({ paths: { vs: "https://unpkg.com/monaco-editor@latest/min/vs" } });
 
-    var initial = window.location.hash.replace(/^#/, "") || "playground";
-    loadSample(initial).then(function (code) {
+    hashProjectLoad().then(function (code) {
         window.__pendingCode = code;
-        sampleSelect.value = SAMPLES.some(function (item) { return item[0] === initial; }) ? initial : "playground";
         startEditor(code);
-    }).catch(function () {
-        startEditor("import pygame\npygame.init()\nscreen = pygame.display.set_mode((640, 400))\nprint('pygame is ready')\n");
     });
 
     function startEditor(code) {
