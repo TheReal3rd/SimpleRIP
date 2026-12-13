@@ -1,13 +1,13 @@
 .pc-ide {
-  --pc-bg: #272727;
-  --pc-text: #f4f4f4;
-  --pc-muted: #8b93a7;
-  --pc-accent: #4c6ef5;
-  --pc-terminal: #0b0d14;
-  --pc-prompt: #7cfc98;
-  --pc-link: #7bdff2;
-  --pc-danger: #ff6b6b;
-  --pc-line: #3a3a3a;
+  --pc-bg: var(--ide-bg);
+  --pc-text: var(--ide-white);
+  --pc-muted: var(--ide-muted);
+  --pc-accent: var(--ide-accent);
+  --pc-terminal: var(--ide-terminal);
+  --pc-prompt: var(--ide-prompt);
+  --pc-link: var(--ide-link);
+  --pc-danger: var(--ide-error);
+  --pc-line: var(--ide-line);
   height: 100%;
   min-height: 320px;
   display: flex;
@@ -15,7 +15,7 @@
   position: relative;
   background: var(--pc-bg);
   color: var(--pc-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: monospace;
   font-size: 14px;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .pc-standard-select {
-  background: #1e1e1e;
+  background: var(--ide-card);
   color: white;
   border: 1px solid #4a4a4a;
   border-radius: 6px;
@@ -102,7 +102,7 @@
 }
 
 .pc-select {
-  background: #1e1e1e;
+  background: var(--ide-card);
   border: 1px solid #4a4a4a;
   padding: 7px 10px;
   cursor: pointer;
@@ -151,7 +151,7 @@
   flex: 1;
   min-height: 0;
   position: relative;
-  background: #1e1e1e;
+  background: var(--ide-card);
 }
 
 .pc-fallback {
@@ -163,7 +163,7 @@
   border: none;
   resize: none;
   outline: none;
-  background: #1e1e1e;
+  background: var(--ide-card);
   color: #d4d4d4;
   caret-color: #d4d4d4;
   font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -246,7 +246,7 @@
   width: min(860px, 100%);
   max-height: 100%;
   overflow: auto;
-  background: #1e1e1e;
+  background: var(--ide-card);
   color: var(--pc-text);
   border-radius: 10px;
   padding: 18px 20px 20px;

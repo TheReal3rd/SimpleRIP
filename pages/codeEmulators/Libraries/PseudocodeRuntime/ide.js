@@ -244,6 +244,9 @@ class PseudocodeIDE {
     this.terminal.setAttribute('aria-label', 'Terminal');
     terminalPane.append(terminalTitle, this.terminal);
     body.append(editorPane, terminalPane);
+    if (window.SimpleIDE && window.SimpleIDE.installSplit) {
+      window.SimpleIDE.installSplit(body);
+    }
 
     this.help = document.createElement('div');
     this.help.className = 'pc-help';
@@ -426,6 +429,10 @@ class PseudocodeIDE {
   }
 
   save() {
+    if (window.SimpleIDE) {
+      window.SimpleIDE.downloadText(this.fileName, this.getCode(), 'text/plain');
+      return;
+    }
     const blob = new Blob([this.getCode()], { type: 'text/plain' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -836,6 +843,14 @@ function sampleFileUrl(sampleBase, name) {
 async function codeForHash(sampleBase, fallback) {
   const name = sampleNameFromHash();
   if (!name) return fallback;
+  if (window.SimpleIDE) {
+    return window.SimpleIDE.loadSample({
+      name,
+      folder: sampleBase,
+      extension: '.pseudo',
+      fallback,
+    });
+  }
   try {
     const response = await fetch(sampleFileUrl(sampleBase, name));
     if (!response.ok) return fallback;

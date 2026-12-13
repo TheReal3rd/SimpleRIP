@@ -4,63 +4,11 @@
 <meta charset="UTF-8">
 <title>Three.js IDE</title>
 
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
-
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 <style>
-body {
-    margin: 0;
-    background: #272727;
-    color: white;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-div {
-    color: white;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-#container {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-}
-
-.panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.title {
-    padding: 6px 10px;
-    font-size: 13px;
-    color: white;
-}
-
-#editor {
-    flex: 1;
-}
-
-#preview {
+body.ide #preview {
     flex: 1;
     border: none;
     background: black;
@@ -69,28 +17,18 @@ button {
     outline: none;
 }
 
-#preview-panel:focus {
+body.ide #preview-panel:focus {
     outline: none;
 }
 
-#preview-panel:focus #preview {
-    outline: 1px solid #4c6ef5;
+body.ide #preview-panel:focus #preview {
+    outline: 1px solid var(--ide-accent);
     outline-offset: -1px;
 }
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
-}
-
 </style>
 </head>
 
-<body>
+<body class="ide">
 
 <header>
     <div>Three.js IDE 
@@ -98,7 +36,7 @@ a.nav:hover {
         <a class="nav" href="/pages/codeEmulators/selection.html"> Samples </a>
     </div>
 
-    <div style="display:flex; gap:10px;">
+    <div class="toolbar">
         <button onclick="saveProject()">Save</button>
         <button onclick="stopCode()">Stop ■</button>
         <button onclick="runCode(true)">Run ▶</button>
@@ -489,35 +427,8 @@ self.addEventListener('message', function (event) {
 });
 `;
 
-window.MonacoEnvironment = {
-    getWorkerUrl: function () {
-        return `data:text/javascript;charset=utf-8,
-        self.MonacoEnvironment = {
-            baseUrl:'https://unpkg.com/monaco-editor@latest/min/'
-        };
-        importScripts(
-        'https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js'
-        );`;
-    }
-};
-
-require.config({
-    paths: {
-        vs: 'https://unpkg.com/monaco-editor@latest/min/vs'
-    }
-});
-
 function saveProject() {
-    const blob = new Blob([editor.getValue()], {type:"text/javascript"});
-
-    const link = document.createElement("a");
-
-    link.href = URL.createObjectURL(blob);
-    link.download = "project.js";
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    SimpleIDE.downloadText("project.js", editor.getValue(), "text/javascript");
 }
 
 function destroyWorker() {
@@ -742,26 +653,7 @@ function runCode(focusAfterStart) {
     });
 }
 
-hashProjectLoad().then(result => {
-    require(['vs/editor/editor.main'], function () {
-        editor = monaco.editor.create(
-        document.getElementById('editor'), {
-            language: 'javascript',
-            theme: 'vs-dark',
-            fontSize: 14,
-            automaticLayout: true,
-            minimap: { enabled: false },
-
-            value: result
-        });
-
-        runCode();
-    });
-});
-
-function hashProjectLoad() {
-  let projectName = window.location.hash.substring(1);
-  let code = `
+const starterCode = `
 // Three.js example
 
 const scene = new THREE.Scene();
@@ -796,28 +688,22 @@ function animate() {
 }
 
 animate();
-`
+`;
 
-  if (!projectName) {
-    return Promise.resolve(code)
-  }
-
-  let file = "/pages/codeEmulators/ThreeSamples/"+ projectName+".js";
-
-  return fetch(file)
-    .then(res => {
-      if (!res.ok) throw new Error("File not found");
-      return res.text();
-    })
-    .then(md => {
-      return md;
-    })
-    .catch(err => {
-      return code;
-    });
-}
-
-window.addEventListener("hashchange", hashProjectLoad);
+SimpleIDE.createEditor({
+    language: "javascript",
+    fallback: starterCode,
+    sampleFolder: "/pages/codeEmulators/ThreeSamples/",
+    sampleExtension: ".js",
+    onRun: () => runCode(true),
+    onReady: (created) => {
+        editor = created;
+        runCode();
+    },
+    onHash: () => runCode()
+}).then(created => {
+    editor = created;
+});
 
 window.addEventListener('keydown', function (e) {
     if ((e.key === 'Escape' || e.key === 'Esc') && isRunning) {

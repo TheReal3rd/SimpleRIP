@@ -3,111 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <title>Python Web IDE</title>
-
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 <script src="/pages/codeEmulators/Libraries/skulpt.min.js"></script>
 <script src="/pages/codeEmulators/Libraries/skulpt-stdlib.js"></script>
-
-<style>
-body {
-    margin: 0;
-    background: #272727;
-    color: #272727;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-div {
-	color: white;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-   	border-radius: 6px;
-    cursor: pointer;
-}
-
-#container {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-}
-
-.panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.title {
-    padding: 6px 10px;
-    font-size: 13px;
-    color: white;
-}
-
-#editor {
-    flex: 1;
-}
-
-#terminal {
-    flex: 1;
-    padding: 10px;
-    background: #0b0d14;
-    overflow-y: auto;
-    white-space: pre-wrap;
-}
-
-.line {
-    display: flex;
-}
-
-.prompt {
-    color: #7CFC98;
-    margin-right: 5px;
-}
-
-input.terminal-input {
-    background: transparent;
-    border: none;
-    color: white;
-    outline: none;
-    flex: 1;
-    font-family: monospace;
-}
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
-}
-
-</style>
 </head>
 
-<body>
+<body class="ide">
 
 <header>
     <div>Python Web IDE
         <a class="nav" href="/index.html">Simple.rip</a>
         <a class="nav" href="/pages/codeEmulators/selection.html"> Samples </a>
     </div>
-    <div style="display:flex; gap:10px;">
+    <div class="toolbar">
     	<label>Upload: </label>
     	<input type="file" id="textFileInput">
     	<button onclick="saveProject()">Save</button>
@@ -138,84 +48,32 @@ let activePromptInput = null;
 let promptSeq = 0;
 const pendingPrompts = new Map();
 
-window.MonacoEnvironment = {
-    getWorkerUrl: function () {
-        return `data:text/javascript;charset=utf-8,
-        self.MonacoEnvironment = { baseUrl: 'https://unpkg.com/monaco-editor@latest/min/' };
-        importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');`;
-    }
-};
-
-require.config({ paths: { vs: 'https://unpkg.com/monaco-editor@latest/min/vs' }});
-
-hashProjectLoad().then(result => {
-    require(['vs/editor/editor.main'], function () {
-        editor = monaco.editor.create(document.getElementById('editor'), {
-            value: result,
-            language: 'python',
-            theme: 'vs-dark',
-            fontSize: 14,
-            minimap: { enabled: false },
-            automaticLayout: true
-        });
-
-        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-            runCode();
-        });
-    });
-});
-
-function saveProject() {
-	const content = editor.getValue();
-    const fileName = "project.py";
-
-	var blob = new Blob([content], {type: "text.plain"});
-
-	var link = document.createElement("a");
-	link.href = URL.createObjectURL(blob);
-	link.download = fileName;
-
-	document.body.appendChild(link);
-	link.click();
-
-	document.body.removeChild(link);
-}
-
-function hashProjectLoad() {
-  let projectName = window.location.hash.substring(1);
-  let code = `name = input("Enter your name: ")
+const starterCode = `name = input("Enter your name: ")
 print("Hello", name)
 
 age = input("Age? ")
-print("You are", age)`
+print("You are", age)`;
 
-  if (!projectName) {
-    return Promise.resolve(code)
-  }
+SimpleIDE.createEditor({
+    language: "python",
+    fallback: starterCode,
+    sampleFolder: "/pages/codeEmulators/PythonSamples/",
+    sampleExtension: ".py",
+    onRun: () => runCode()
+}).then(created => {
+    editor = created;
+});
 
-  let file = "/pages/codeEmulators/PythonSamples/"+ projectName + ".py";
-
-  return fetch(file)
-    .then(res => {
-      if (!res.ok) throw new Error("File not found");
-      return res.text();
-    })
-    .then(md => {
-      return md;
-    })
-    .catch(err => {
-      return code;
-    });
+function saveProject() {
+    SimpleIDE.downloadText("project.py", editor.getValue(), "text/plain");
 }
 
 function clearTerminal() {
-	document.getElementById("terminal").innerHTML = "";
+    SimpleIDE.clearTerminal();
 }
 
 function write(text) {
-    const term = document.getElementById("terminal");
-    term.innerHTML += text + "\n";
-    term.scrollTop = term.scrollHeight;
+    SimpleIDE.writeLine(text, "log");
 }
 
 function setRunning(running) {
@@ -421,19 +279,7 @@ async function runCode() {
     });
 }
 
-document.getElementById('textFileInput').addEventListener('change', function(event) {
-		const file = event.target.files[0];
-		if (file) {
-			const reader = new FileReader();
-			reader.onload = function(e) {
-				const text = e.target.result;
-				editor.setValue(text);
-		};
-		reader.readAsText(file);
-	}
-});
-
-window.addEventListener("hashchange", hashProjectLoad);
+SimpleIDE.bindFileInput(document.getElementById('textFileInput'), () => editor);
 
 window.addEventListener('keydown', e => {
     if ((e.key === 'Escape' || e.key === 'Esc') && isRunning) {

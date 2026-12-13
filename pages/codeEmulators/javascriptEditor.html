@@ -5,168 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>JavaScript Web IDE</title>
 
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-.title {
-    padding-left: 8px;
-    padding-bottom: 5px;
-}
-
-body {
-    margin: 0;
-    background: #272727;
-    color: #272727;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-div {
-    color: white;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-button.stop {
-    background: #c92a2a;
-}
-
-button.stop:not(:disabled):hover {
-    background: #a61e1e;
-}
-
-.status {
-    font-size: 12px;
-    color: #adb5bd;
-    min-width: 72px;
-}
-
-.status.running {
-    color: #ffd166;
-}
-
-input[type="file"] {
-    color: white;
-}
-
-#container {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-}
-
-.panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.panel-title {
-    padding: 6px 10px;
-    background: white;
-    font-size: 13px;
-    color: white;
-}
-
-#editor {
-    flex: 1;
-}
-
-#terminal {
-    flex: 1;
-    padding: 10px;
-    background: #0b0d14;
-    overflow-y: auto;
-    white-space: pre-wrap;
-}
-
-.line {
-    display: flex;
-    align-items: center;
-}
-
-.prompt {
-    color: #7CFC98;
-    margin-right: 8px;
-}
-
-input.terminal-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: white;
-    outline: none;
-    font-family: monospace;
-    font-size: 14px;
-}
-
-.log {
-    color: #d4d4d4;
-}
-
-.error {
-    color: #ff6b6b;
-}
-
-.warn {
-    color: #ffd166;
-}
-
-.info {
-    color: #7bdff2;
-}
-
-.system {
-    color: #868e96;
-    font-style: italic;
-}
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
-}
-
-</style>
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 </head>
 
-<body>
+<body class="ide">
 
 <header>
     <div>JavaScript Web IDE 
@@ -180,7 +24,7 @@ a.nav:hover {
         <button onclick="saveProject()">Save</button>
         <button onclick="clearTerminal()">Clear</button>
         <span id="runStatus" class="status" aria-live="polite"></span>
-        <button id="stopBtn" class="stop" onclick="stopCode()" disabled>Stop ■</button>
+        <button id="stopBtn" onclick="stopCode()" disabled>Stop ■</button>
         <button id="runBtn" onclick="runCode()">Run ▶</button>
     </div>
 </header>
@@ -205,23 +49,6 @@ let runnerWorker = null;
 let runnerUrl = null;
 let isRunning = false;
 let activePromptInput = null;
-
-// Monaco worker fix
-window.MonacoEnvironment = {
-    getWorkerUrl: function () {
-        return `data:text/javascript;charset=utf-8,
-        self.MonacoEnvironment = {
-            baseUrl: 'https://unpkg.com/monaco-editor@latest/min/'
-        };
-        importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');`;
-    }
-};
-
-require.config({
-    paths: {
-        vs: 'https://unpkg.com/monaco-editor@latest/min/vs'
-    }
-});
 
 const starterCode = `// JavaScript Web IDE
 // Ctrl + Enter to run
@@ -365,89 +192,26 @@ self.onmessage = async function (event) {
 };
 `;
 
-hashProjectLoad().then(result => {
-
-    require(['vs/editor/editor.main'], function () {
-
-        editor = monaco.editor.create(document.getElementById('editor'), {
-            value: result,
-            language: 'javascript',
-            theme: 'vs-dark',
-            fontSize: 14,
-            automaticLayout: true,
-            minimap: {
-                enabled: false
-            }
-        });
-
-        editor.addCommand(
-            monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-            () => runCode()
-        );
-    });
+SimpleIDE.createEditor({
+    language: "javascript",
+    fallback: starterCode,
+    sampleFolder: "/pages/codeEmulators/JavascriptSamples/",
+    sampleExtension: ".js",
+    onRun: () => runCode()
+}).then(created => {
+    editor = created;
 });
 
 function saveProject() {
-    const content = editor.getValue();
-
-    const blob = new Blob([content], {
-        type: 'text/javascript'
-    });
-
-    const link = document.createElement('a');
-
-    link.href = URL.createObjectURL(blob);
-    link.download = 'project.js';
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-function hashProjectLoad() {
-
-    const projectName = window.location.hash.substring(1);
-
-    if (!projectName) {
-        return Promise.resolve(starterCode);
-    }
-
-    const file = '/pages/codeEmulators/JavascriptSamples/' + projectName + '.js';
-
-    return fetch(file)
-        .then(res => {
-            if (!res.ok) {
-                throw new Error('File not found');
-            }
-
-            return res.text();
-        })
-        .catch(() => starterCode);
+    SimpleIDE.downloadText("project.js", editor.getValue(), "text/javascript");
 }
 
 function clearTerminal() {
-    document.getElementById('terminal').innerHTML = '';
+    SimpleIDE.clearTerminal();
 }
 
-function write(text, type = 'log') {
-
-    const term = document.getElementById('terminal');
-
-    const line = document.createElement('div');
-    line.className = type;
-
-    if (typeof text === 'object') {
-        try {
-            line.textContent = JSON.stringify(text, null, 2);
-        } catch {
-            line.textContent = String(text);
-        }
-    } else {
-        line.textContent = String(text);
-    }
-
-    term.appendChild(line);
-    term.scrollTop = term.scrollHeight;
+function write(text, type = "log") {
+    SimpleIDE.writeLine(text, type);
 }
 
 function setRunning(running) {
@@ -596,33 +360,7 @@ async function runCode() {
     runnerWorker.postMessage({ type: 'run', code });
 }
 
-// File upload
-
-document.getElementById('textFileInput').addEventListener('change', event => {
-
-    const file = event.target.files[0];
-
-    if (!file) {
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = e => {
-        editor.setValue(e.target.result);
-    };
-
-    reader.readAsText(file);
-});
-
-window.addEventListener('hashchange', async () => {
-
-    const code = await hashProjectLoad();
-
-    if (editor) {
-        editor.setValue(code);
-    }
-});
+SimpleIDE.bindFileInput(document.getElementById('textFileInput'), () => editor);
 
 window.addEventListener('keydown', e => {
     if ((e.key === 'Escape' || e.key === 'Esc') && isRunning) {

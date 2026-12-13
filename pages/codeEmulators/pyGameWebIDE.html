@@ -3,94 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <title>Pygame Web IDE</title>
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 <style>
-body {
-    margin: 0;
-    background: #272727;
-    color: #272727;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-div {
-    color: white;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-.toolbar {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.45;
-    cursor: default;
-}
-
-input[type="file"] {
-    color: white;
-}
-
-#container {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-    min-height: 0;
-}
-
-.panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-}
-
-.title {
-    padding: 6px 10px;
-    font-size: 13px;
-    color: white;
-}
-
-#editor {
-    flex: 1;
-    min-height: 0;
-}
-
-#stage {
+body.ide #stage {
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #272727;
+    background: var(--ide-bg);
     padding: 10px;
 }
 
-#window {
+body.ide #window {
     display: flex;
     flex-direction: column;
     max-width: 100%;
@@ -99,18 +26,18 @@ input[type="file"] {
     background: #000;
 }
 
-#caption {
-    background: #272727;
-    color: white;
+body.ide #caption {
+    background: var(--ide-bg);
+    color: var(--ide-white);
     font-size: 13px;
     padding: 6px 10px;
 }
 
-#screenHost {
+body.ide #screenHost {
     min-height: 0;
 }
 
-#screenHost canvas {
+body.ide #screenHost canvas {
     display: block;
     max-width: 100%;
     max-height: calc(100vh - 280px);
@@ -118,97 +45,51 @@ input[type="file"] {
     outline: none;
 }
 
-#terminal {
+body.ide #terminal {
     height: 168px;
-    padding: 10px;
-    background: #0b0d14;
-    overflow-y: auto;
-    white-space: pre-wrap;
+    flex: none;
 }
 
-.line {
-    display: flex;
-}
-
-.prompt {
-    color: #7CFC98;
-    margin-right: 5px;
-}
-
-input.terminal-input {
-    background: transparent;
-    border: none;
-    color: white;
-    outline: none;
-    flex: 1;
-    font-family: monospace;
-}
-
-.error {
-    color: #ff6b6b;
-}
-
-.info {
-    color: #7bdff2;
-}
-
-#assetList {
+body.ide #assetList {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     padding: 0 10px 8px;
 }
 
-.chip {
+body.ide .chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #0b0d14;
+    background: var(--ide-terminal);
     border-radius: 6px;
     padding: 3px 8px;
     font-size: 12px;
 }
 
-.chip button {
+body.ide .chip button,
+body.ide .chip button:hover {
     background: transparent;
     padding: 0 2px;
-    color: #ff6b6b;
-}
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
+    color: var(--ide-error);
 }
 
 @media (max-width: 900px) {
-    header {
-        align-items: flex-start;
+    body.ide #container {
         flex-direction: column;
     }
 
-    .toolbar {
-        justify-content: flex-start;
+    body.ide #editor {
+        min-height: 0;
     }
 
-    #container {
-        flex-direction: column;
-    }
-
-    #editor {
-        min-height: 280px;
-    }
-
-    #screenHost canvas {
+    body.ide #screenHost canvas {
         max-height: 50vh;
     }
 }
 </style>
 </head>
-<body>
+<body class="ide">
 <header>
     <div>Pygame Web IDE
         <a class="nav" href="/index.html">Simple.rip</a>

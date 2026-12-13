@@ -4,35 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>C Web IDE — Available Packages</title>
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #272727;
-    color: #d4d4d4;
-    font-family: monospace;
-    line-height: 1.45;
-}
-header {
-    padding: 14px 18px;
-    background: #1e1e1e;
-    border-bottom: 1px solid #3a3a3a;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-header h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: normal;
-    color: #fff;
-}
-a.nav { color: #7bdff2; text-decoration: none; }
-a.nav:hover { text-decoration: underline; }
-main {
+body.page main {
     max-width: 920px;
     margin: 0 auto;
     padding: 24px 18px 64px;
@@ -53,24 +27,24 @@ h3 {
 }
 p, li { font-size: 13px; }
 code, .mono {
-    color: #ffd166;
+    color: var(--ide-warn);
 }
 .note {
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
+    background: var(--ide-card);
+    border: 1px solid var(--ide-line);
     border-radius: 8px;
     padding: 12px 14px;
     margin: 12px 0;
 }
 .note.ext {
-    border-color: #4c6ef5;
+    border-color: var(--ide-accent);
 }
 .badge {
     display: inline-block;
     font-size: 11px;
     padding: 2px 8px;
     border-radius: 4px;
-    background: #4c6ef5;
+    background: var(--ide-accent);
     color: #fff;
     margin-left: 8px;
 }
@@ -95,7 +69,7 @@ ul { padding-left: 20px; }
 .sample a:hover { text-decoration: underline; }
 </style>
 </head>
-<body>
+<body class="page">
 
 <header>
     <h1>C Web IDE — Available Packages</h1>

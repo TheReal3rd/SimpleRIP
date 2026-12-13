@@ -4,52 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixel IDE</title>
+    <link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
     <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
+    <script src="/pages/codeEmulators/Libraries/shell.js"></script>
     <style>
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        background: #1e1e1e;
-        color: white;
-        font-family: monospace;
-        display: flex;
-        height: 100vh;
+      body.ide.pixel {
+        flex-direction: row;
       }
 
       #sidebar {
         width: 40%;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid #444;
+        min-width: 0;
+        border-right: 1px solid var(--ide-line);
       }
 
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px;
-        background: #2d2d2d;
-      }
-
-      button {
-        background: #3b82f6;
-        color: white;
-        border: none;
-        padding: 8px 18px;
-        cursor: pointer;
-        border-radius: 5px;
-      }
-
-      button:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
+      body.ide.pixel header {
+        flex-wrap: wrap;
+        gap: 8px;
       }
 
       #editor {
         flex: 1;
+        min-height: 0;
       }
 
       #canvasContainer {
@@ -57,27 +35,18 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background: #111;
+        background: var(--ide-terminal);
+        min-width: 0;
       }
 
       canvas {
         image-rendering: pixelated;
         image-rendering: crisp-edges;
-        border: 2px solid #555;
+        border: 2px solid var(--ide-line);
       }
-
-      a.nav {
-          color: #7bdff2;
-          text-decoration: none;
-      }
-
-      a.nav:hover {
-          text-decoration: underline;
-      }
-
     </style>
   </head>
-  <body>
+  <body class="ide pixel">
     <div id="sidebar">
       <header>
         <div>Pixel IDE</div>
@@ -96,47 +65,13 @@
     </div>
     <script>
       function saveProject() {
-        const content = editor.getValue();
-
-        const blob = new Blob([content], {
-            type: 'text/javascript'
-        });
-
-        const link = document.createElement('a');
-
-        link.href = URL.createObjectURL(blob);
-        link.download = 'project.js';
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        SimpleIDE.downloadText("project.js", editor.getValue(), "text/javascript");
       }
       function loadProject() {
         document.getElementById('textFileInput').click();
       }
-      document.getElementById('textFileInput').addEventListener('change', event => {
-          const file = event.target.files[0];
-          if (!file) return;
-
-          const reader = new FileReader();
-          reader.onload = e => editor.setValue(e.target.result);
-          reader.readAsText(file);
-      });
       let editor;
-      window.MonacoEnvironment = {
-        getWorkerUrl() {
-          return `data:text/javascript;charset=utf-8,
-        self.MonacoEnvironment={
-            baseUrl:'https://unpkg.com/monaco-editor@latest/min/'
-        };
-        importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');`;
-        }
-      };
-      require.config({
-        paths: {
-          vs: 'https://unpkg.com/monaco-editor@latest/min/vs'
-        }
-      });
+      SimpleIDE.bindFileInput(document.getElementById('textFileInput'), () => editor);
       const WIDTH = 128;
       const HEIGHT = 128;
       const SCALE = 5;
@@ -581,29 +516,7 @@ self.onmessage = function(event) {
         }, [offscreen]);
       }
 
-    hashProjectLoad().then(result => {
-      require(
-        ["vs/editor/editor.main"],
-        function() {
-          editor = monaco.editor.create(document.getElementById("editor"), {
-            value: result,
-            language: "javascript",
-            theme: "vs-dark",
-            automaticLayout: true,
-            minimap: {
-              enabled: false
-            },
-            fontSize: 14
-          });
-          editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-            () => run());
-          run();
-        });
-    });
-
-    function hashProjectLoad() {
-      let projectName = window.location.hash.substring(1);
-      let code = `
+    const starterCode = `
 
 let angle = 0;
 
@@ -823,27 +736,21 @@ gfx.start(draw);
 */
 
 `;
-      if (!projectName) {
-        return Promise.resolve(code)
-      }
 
-      let file = "/pages/codeEmulators/PixelSamples/"+ projectName + ".js";
-
-      return fetch(file)
-        .then(res => {
-          if (!res.ok) throw new Error("File not found");
-          return res.text();
-        })
-        .then(md => {
-          return md;
-        })
-        .catch(err => {
-          return code;
-        });
-    }
-
-
-    window.addEventListener("hashchange", hashProjectLoad);
+    SimpleIDE.createEditor({
+      language: "javascript",
+      fallback: starterCode,
+      sampleFolder: "/pages/codeEmulators/PixelSamples/",
+      sampleExtension: ".js",
+      onRun: () => run(),
+      onReady: (created) => {
+        editor = created;
+        run();
+      },
+      onHash: () => run()
+    }).then(created => {
+      editor = created;
+    });
     </script>
   </body>
 </html>

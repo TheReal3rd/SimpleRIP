@@ -59,7 +59,7 @@
 
     function saveProject() {
         if (!editor) return;
-        downloadBlob(new Blob([editor.getValue()], { type: "text/plain" }), "project.py");
+        SimpleIDE.downloadText("project.py", editor.getValue(), "text/plain");
     }
 
     function savePng() {
@@ -642,40 +642,7 @@
         runnerWorker.postMessage(message, [offscreen].concat(payload.transfers));
     }
 
-    function hashProjectLoad() {
-        var projectName = window.location.hash.substring(1);
-        if (!projectName) {
-            return Promise.resolve(starterCode);
-        }
-
-        var file = "/pages/codeEmulators/PyGameSamples/" + projectName + ".py";
-        return fetch(file)
-            .then(function (res) {
-                if (!res.ok) throw new Error("File not found");
-                return res.text();
-            })
-            .catch(function () {
-                return starterCode;
-            });
-    }
-
-    window.addEventListener("hashchange", function () {
-        hashProjectLoad().then(function (code) {
-            if (editor) editor.setValue(code);
-            else window.__pendingCode = code;
-        });
-    });
-
-    document.getElementById("textFileInput").addEventListener("change", function (event) {
-        var file = event.target.files && event.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (loadEvent) {
-            if (editor) editor.setValue(String(loadEvent.target.result || ""));
-        };
-        reader.readAsText(file);
-        event.target.value = "";
-    });
+    SimpleIDE.bindFileInput(document.getElementById("textFileInput"), function () { return editor; });
 
     document.getElementById("assetInput").addEventListener("change", function (event) {
         var files = Array.from(event.target.files || []);
@@ -711,37 +678,24 @@
         }
     });
 
-    window.MonacoEnvironment = {
-        getWorkerUrl: function () {
-            return "data:text/javascript;charset=utf-8," +
-                "self.MonacoEnvironment={baseUrl:'https://unpkg.com/monaco-editor@latest/min/'};" +
-                "importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');";
+    SimpleIDE.createEditor({
+        language: "python",
+        fallback: starterCode,
+        sampleFolder: "/pages/codeEmulators/PyGameSamples/",
+        sampleExtension: ".py",
+        editorOptions: {
+            tabSize: 4,
+            insertSpaces: true,
+            scrollBeyondLastLine: false
         },
-    };
-    require.config({ paths: { vs: "https://unpkg.com/monaco-editor@latest/min/vs" } });
-
-    hashProjectLoad().then(function (code) {
-        window.__pendingCode = code;
-        startEditor(code);
-    });
-
-    function startEditor(code) {
-        require(["vs/editor/editor.main"], function () {
-            editor = monaco.editor.create(document.getElementById("editor"), {
-                value: window.__pendingCode || code,
-                language: "python",
-                theme: "vs-dark",
-                fontSize: 14,
-                tabSize: 4,
-                insertSpaces: true,
-                minimap: { enabled: false },
-                automaticLayout: true,
-                scrollBeyondLastLine: false,
-            });
-            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runCode);
+        onRun: runCode,
+        onReady: function (created) {
+            editor = created;
             writeOut("Pygame runs locally in this browser. Ctrl+Enter runs, Ctrl+Esc stops, Ctrl+S saves the script.\n", "info");
-        });
-    }
+        }
+    }).then(function (created) {
+        editor = created;
+    });
 
     mountCanvas(true);
     setRunning(false);

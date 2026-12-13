@@ -5,143 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Pixi.js IDE</title>
 
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
-
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 <style>
-* {
-    box-sizing: border-box;
-}
-
-.title {
-    padding-left: 8px;
-    padding-bottom: 5px;
-}
-
-body {
-    margin: 0;
-    background: #272727;
-    color: #272727;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-div {
-    color: white;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-input[type="file"] {
-    color: white;
-}
-
-#container {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-}
-
-.panel {
+body.ide #rightSplit {
     flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    min-width: 0;
+    min-height: 0;
 }
 
-.panel-title {
-    padding: 6px 10px;
-    background: #272727;
-    font-size: 13px;
-    color: white;
-}
-
-#editor {
-    flex: 1;
-}
-
-#rightSplit {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-#gameView {
+body.ide #gameView {
     flex: 1;
     background: black;
     overflow: hidden;
     outline: none;
+    min-height: 0;
 }
 
-#terminal {
+body.ide #terminal {
     height: 40%;
-    padding: 10px;
-    background: #0b0d14;
-    overflow-y: auto;
-    white-space: pre-wrap;
+    flex: none;
 }
-
-.line {
-    display: flex;
-    align-items: center;
-}
-
-.prompt {
-    color: #7CFC98;
-    margin-right: 8px;
-}
-
-input.terminal-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: white;
-    outline: none;
-    font-family: monospace;
-    font-size: 14px;
-}
-
-.log { color: #d4d4d4; }
-.error { color: #ff6b6b; }
-.warn { color: #ffd166; }
-.info { color: #7bdff2; }
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
-}
-
 </style>
 </head>
 
-<body>
+<body class="ide">
 
 <header>
     <div>Pixi.js IDE 
@@ -188,19 +80,6 @@ let editor;
 let runnerWorker = null;
 let runnerUrl = null;
 let isRunning = false;
-
-window.MonacoEnvironment = {
-    getWorkerUrl: function () {
-        return `data:text/javascript;charset=utf-8,
-        importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');`;
-    }
-};
-
-require.config({
-    paths: {
-        vs: 'https://unpkg.com/monaco-editor@latest/min/vs'
-    }
-});
 
 const RUNNER_SOURCE = `
 'use strict';
@@ -401,26 +280,7 @@ self.onmessage = async function (event) {
 };
 `;
 
-function saveProject() {
-	const content = editor.getValue();
-
-    const blob = new Blob([content], {
-        type: 'text/javascript'
-    });
-
-    const link = document.createElement('a');
-
-    link.href = URL.createObjectURL(blob);
-    link.download = 'project.js';
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-function hashProjectLoad() {
-  let projectName = window.location.hash.substring(1);
-  let code = `// PixiJS Emulator
+const starterCode = `// PixiJS Emulator
 // Use: app, PIXI
 
 console.log("Game running");
@@ -440,60 +300,26 @@ app.ticker.add(() => {
 });
 `;
 
-  if (!projectName) {
-    return Promise.resolve(code)
-  }
-
-  let file = "/pages/codeEmulators/PixiJSSamples/"+ projectName + ".js";
-
-  return fetch(file)
-    .then(res => {
-      if (!res.ok) throw new Error("File not found");
-      return res.text();
-    })
-    .then(md => {
-      return md;
-    })
-    .catch(err => {
-      return code;
-    });
-}
-
-hashProjectLoad().then(result => {
-    require(['vs/editor/editor.main'], function () {
-
-        editor = monaco.editor.create(document.getElementById('editor'), {
-            value: result,
-            language: 'javascript',
-            theme: 'vs-dark',
-            fontSize: 14,
-            automaticLayout: true,
-            minimap: { enabled: false }
-        });
-
-        editor.addCommand(
-            monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-            () => runCode()
-        );
-    });
+SimpleIDE.createEditor({
+    language: "javascript",
+    fallback: starterCode,
+    sampleFolder: "/pages/codeEmulators/PixiJSSamples/",
+    sampleExtension: ".js",
+    onRun: () => runCode()
+}).then(created => {
+    editor = created;
 });
 
-function clearTerminal() {
-    document.getElementById('terminal').innerHTML = '';
+function saveProject() {
+    SimpleIDE.downloadText("project.js", editor.getValue(), "text/javascript");
 }
 
-function write(text, type = 'log') {
-    const term = document.getElementById('terminal');
+function clearTerminal() {
+    SimpleIDE.clearTerminal();
+}
 
-    const line = document.createElement('div');
-    line.className = type;
-
-    line.textContent = typeof text === 'object'
-        ? JSON.stringify(text, null, 2)
-        : String(text);
-
-    term.appendChild(line);
-    term.scrollTop = term.scrollHeight;
+function write(text, type = "log") {
+    SimpleIDE.writeLine(text, type);
 }
 
 function setRunning(running) {
@@ -678,15 +504,7 @@ document.getElementById('gameView').addEventListener('pointerdown', () => {
     document.getElementById('gameView').focus({ preventScroll: true });
 });
 
-document.getElementById('textFileInput').addEventListener('change', event => {
-
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = e => editor.setValue(e.target.result);
-    reader.readAsText(file);
-});
+SimpleIDE.bindFileInput(document.getElementById('textFileInput'), () => editor);
 
 
 function exportProject() {
@@ -717,23 +535,8 @@ function exportProject() {
 </body>
 </html>`;
 
-    const blob = new Blob([templatePage], {
-        type: "text/html"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "export.html";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
+    SimpleIDE.downloadText("export.html", templatePage, "text/html");
 }
-
-window.addEventListener("hashchange", hashProjectLoad);
 
 window.addEventListener('keydown', e => {
     if ((e.key === 'Escape' || e.key === 'Esc') && isRunning) {

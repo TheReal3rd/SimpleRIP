@@ -7,16 +7,10 @@ Created using AI.
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pixi Texture Packer</title>
+  <link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #0e0e0e;
-      color: white;
-      font-family: monospace;
-      line-height: 1.45;
-      min-height: 100vh;
+    body.page {
+      color: var(--ide-white);
     }
 
     .wrap {
@@ -42,8 +36,8 @@ Created using AI.
     }
 
     .panel {
-      background: #272727;
-      border: 1px solid #3a3a3a;
+      background: var(--ide-card);
+      border: 1px solid var(--ide-line);
       border-radius: 6px;
       margin-bottom: 10px;
       overflow: hidden;
@@ -54,10 +48,10 @@ Created using AI.
 
     .panel-title {
       padding: 6px 10px;
-      background: #272727;
+      background: var(--ide-card);
       font-size: 13px;
-      color: white;
-      border-bottom: 1px solid #3a3a3a;
+      color: var(--ide-white);
+      border-bottom: 1px solid var(--ide-line);
     }
 
     .panel-body {
@@ -85,16 +79,16 @@ Created using AI.
     input, select {
       width: 100%;
       min-width: 0;
-      background: #0b0d14;
-      color: white;
-      border: 1px solid #3a3a3a;
+      background: var(--ide-terminal);
+      color: var(--ide-white);
+      border: 1px solid var(--ide-line);
       border-radius: 6px;
       padding: 8px 10px;
       outline: none;
     }
 
     input:focus, select:focus {
-      border-color: #4c6ef5;
+      border-color: var(--ide-accent);
     }
 
     .actions {
@@ -105,33 +99,30 @@ Created using AI.
       margin-top: 10px;
     }
 
-    button {
-      background: #4c6ef5;
-      border: none;
-      padding: 8px 14px;
-      color: white;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    button:hover { filter: brightness(1.08); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
-
-    button.ghost {
+    body.page button.ghost,
+    body.page button.ghost:hover,
+    body.page button.danger,
+    body.page button.danger:hover,
+    body.page .tab {
       background: transparent;
-      border: 1px solid #3a3a3a;
-      color: white;
+      border: 1px solid var(--ide-line);
     }
 
-    button.ghost:hover { background: #3a3a3a; filter: none; }
-
-    button.danger {
-      background: transparent;
-      border: 1px solid #3a3a3a;
-      color: #ff6b6b;
+    body.page button.ghost,
+    body.page button.ghost:hover {
+      color: var(--ide-white);
     }
 
-    button.danger:hover { background: #3a3a3a; filter: none; }
+    body.page button.danger,
+    body.page button.danger:hover {
+      color: var(--ide-error);
+    }
+
+    body.page button.ghost:hover,
+    body.page button.danger:hover,
+    body.page .tab:hover {
+      background: var(--ide-line);
+    }
 
     .options {
       display: flex;
@@ -157,12 +148,12 @@ Created using AI.
       font-size: 13px;
     }
 
-    .hint code { color: #7bdff2; }
+    .hint code { color: var(--ide-link); }
 
     .status {
       margin-top: 10px;
       padding: 10px;
-      background: #0b0d14;
+      background: var(--ide-terminal);
       border-radius: 6px;
       font-size: 13px;
       white-space: pre-wrap;
@@ -172,10 +163,10 @@ Created using AI.
       width: 100%;
     }
 
-    .status .ok { color: #7CFC98; }
-    .status .err { color: #ff6b6b; }
-    .status .warn { color: #ffd166; }
-    .status .info { color: #7bdff2; }
+    .status .ok { color: var(--ide-prompt); }
+    .status .err { color: var(--ide-error); }
+    .status .warn { color: var(--ide-warn); }
+    .status .info { color: var(--ide-info); }
 
     .tabs {
       display: flex;
@@ -185,14 +176,13 @@ Created using AI.
     }
 
     .tab {
-      background: transparent;
-      border: 1px solid #3a3a3a;
-      color: #d4d4d4;
+      color: var(--ide-text);
     }
 
-    .tab.active {
-      background: #4c6ef5;
-      border-color: #4c6ef5;
+    body.page .tab.active,
+    body.page .tab.active:hover {
+      background: var(--ide-accent);
+      border-color: var(--ide-accent);
       color: white;
     }
 
@@ -247,7 +237,7 @@ Created using AI.
       max-height: 420px;
       width: 100%;
       overflow: auto;
-      background: #0b0d14;
+      background: var(--ide-terminal);
       border-radius: 6px;
       padding: 10px;
       font-size: 13px;
@@ -258,15 +248,22 @@ Created using AI.
 
     .meta {
       margin: 10px 0 0;
-      color: #7bdff2;
+      color: var(--ide-link);
       font-size: 13px;
       width: 100%;
     }
   </style>
 </head>
-<body>
+<body class="page">
+  <header>
+    <h1>Pixi Texture Packer</h1>
+    <div>
+      <a class="nav" href="/pages/codeEmulators/pixiEditor.html">Pixi.js IDE</a>
+      &nbsp;·&nbsp;
+      <a class="nav" href="/index.html">Simple.rip</a>
+    </div>
+  </header>
   <div class="wrap">
-    <h1 class="title">Pixi Base64 Texture Packer</h1>
     <p class="sub">Convert image URLs to base64, pack an atlas, generate Pixi texture dictionary code.</p>
 
     <section class="panel">

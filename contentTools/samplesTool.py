@@ -65,7 +65,7 @@ SECTIONS = [
         "extensions": {".c"},
         "kind": "c",
         "editorPath" : "/pages/codeEmulators/cEditor.html#{nested}",
-        "colour" : "##0059fd"
+        "colour" : "#0059fd"
     },
     {
         "dir": "../pages/codeEmulators/PixelSamples",
@@ -144,7 +144,7 @@ def applyColours() -> str:
     for section in SECTIONS: 
         langKind = section["kind"]
         langColour = section["colour"]
-        common = f""".section[data-kind="{langKind}"] li a {{ color: {langColour}; }}\n"""
+        common = f"""body.page.samples .section[data-kind="{langKind}"] li a {{ color: {langColour}; }}\n"""
         result += common
     return result
 
@@ -160,118 +160,11 @@ def generate() -> str:
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Sample Selection</title>
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css" />
 <style>
-* {{
-    box-sizing: border-box;
-}}
-
-body {{
-    margin: 0;
-    min-height: 100vh;
-    background: #272727;
-    color: #d4d4d4;
-    font-family: monospace;
-}}
-
-header {{
-    padding: 14px 18px;
-    background: #1e1e1e;
-    border-bottom: 1px solid #3a3a3a;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}}
-
-header h1 {{
-    margin: 0;
-    font-size: 16px;
-    font-weight: normal;
-    color: #fff;
-}}
-
-header .meta {{
-    color: #888;
-    font-size: 13px;
-}}
-
-a.nav {{
-    color: #7bdff2;
-    text-decoration: none;
-}}
-
-a.nav:hover {{
-    text-decoration: underline;
-}}
-
-main {{
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 24px 18px 48px;
-    display: grid;
-    gap: 20px;
-}}
-
-.section {{
-    background: #1e1e1e;
-    border: 1px solid #3a3a3a;
-    border-radius: 8px;
-    padding: 16px 18px 8px;
-}}
-
-.section h2 {{
-    margin: 0 0 4px;
-    font-size: 15px;
-    color: #fff;
-    font-weight: normal;
-}}
-
-.section .path {{
-    margin: 0 0 12px;
-    color: #888;
-    font-size: 12px;
-}}
-
-ul {{
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}}
-
-li {{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 4px;
-    border-top: 1px solid #333;
-}}
-
-li.empty {{
-    color: #888;
-    border-top: none;
-}}
-
-li a {{
-    color: #4c6ef5;
-    text-decoration: none;
-}}
-
-li a:hover {{
-    color: #748ffc;
-    text-decoration: underline;
-}}
-
-.ext {{
-    color: #666;
-    font-size: 12px;
-}}
-
-{colours}
-</style>
+{colours}</style>
 </head>
-<body>
+<body class="page samples">
 
 <header>
     <h1>Sample Selection</h1>

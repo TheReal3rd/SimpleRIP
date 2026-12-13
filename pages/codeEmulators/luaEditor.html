@@ -5,139 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Lua Web IDE</title>
 
+<link rel="stylesheet" href="/pages/codeEmulators/Libraries/theme.css">
 <script src="https://unpkg.com/fengari-web@0.1.4/dist/fengari-web.js"></script>
 <script src="https://unpkg.com/monaco-editor@latest/min/vs/loader.js"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-.title {
-    padding-left: 8px;
-    padding-bottom: 5px;
-}
-
-body {
-    margin: 0;
-    background: #272727;
-    color: #272727;
-    font-family: monospace;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-header {
-    padding: 10px;
-    background: #272727;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-div {
-    color: white;
-}
-
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-button {
-    background: #4c6ef5;
-    border: none;
-    padding: 8px 14px;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #3b5bdb;
-}
-
-input[type="file"] {
-    color: white;
-}
-
-#container {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-}
-
-.panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-#editor {
-    flex: 1;
-}
-
-#terminal {
-    flex: 1;
-    padding: 10px;
-    background: #0b0d14;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    font-size: 14px;
-}
-
-.line {
-    display: flex;
-    align-items: center;
-}
-
-.prompt {
-    color: #7CFC98;
-    margin-right: 8px;
-}
-
-input.terminal-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: white;
-    outline: none;
-    font-family: monospace;
-    font-size: 14px;
-}
-
-.log {
-    color: #d4d4d4;
-}
-
-.error {
-    color: #ff6b6b;
-}
-
-.warn {
-    color: #ffd166;
-}
-
-.info {
-    color: #7bdff2;
-}
-
-a.nav {
-    color: #7bdff2;
-    text-decoration: none;
-}
-
-a.nav:hover {
-    text-decoration: underline;
-}
-
-</style>
+<script src="/pages/codeEmulators/Libraries/shell.js"></script>
 </head>
 
-<body>
+<body class="ide">
 
 <header>
     <div>Lua Web IDE
@@ -177,22 +51,6 @@ let runnerUrl = null;
 let isRunning = false;
 let inputSAB = null;
 
-window.MonacoEnvironment = {
-    getWorkerUrl: function () {
-        return `data:text/javascript;charset=utf-8,
-        self.MonacoEnvironment = {
-            baseUrl: 'https://unpkg.com/monaco-editor@latest/min/'
-        };
-        importScripts('https://unpkg.com/monaco-editor@latest/min/vs/base/worker/workerMain.js');`;
-    }
-};
-
-require.config({
-    paths: {
-        vs: 'https://unpkg.com/monaco-editor@latest/min/vs'
-    }
-});
-
 const starterCode = `-- Lua Web IDE
 -- Ctrl + Enter to run
 
@@ -216,89 +74,26 @@ print(greet("Lua"))
 -- Optional: input("Your name: ") opens a prompt dialog
 `;
 
-hashProjectLoad().then(result => {
-
-    require(['vs/editor/editor.main'], function () {
-
-        editor = monaco.editor.create(document.getElementById('editor'), {
-            value: result,
-            language: 'lua',
-            theme: 'vs-dark',
-            fontSize: 14,
-            automaticLayout: true,
-            minimap: {
-                enabled: false
-            }
-        });
-
-        editor.addCommand(
-            monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
-            () => runCode()
-        );
-    });
+SimpleIDE.createEditor({
+    language: "lua",
+    fallback: starterCode,
+    sampleFolder: "/pages/codeEmulators/LuaSamples/",
+    sampleExtension: ".lua",
+    onRun: () => runCode()
+}).then(created => {
+    editor = created;
 });
 
 function saveProject() {
-    const content = editor.getValue();
-
-    const blob = new Blob([content], {
-        type: 'text/x-lua'
-    });
-
-    const link = document.createElement('a');
-
-    link.href = URL.createObjectURL(blob);
-    link.download = 'project.lua';
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-function hashProjectLoad() {
-
-    const projectName = window.location.hash.substring(1);
-
-    if (!projectName) {
-        return Promise.resolve(starterCode);
-    }
-
-    const file = '/pages/codeEmulators/LuaSamples/' + projectName + '.lua';
-
-    return fetch(file)
-        .then(res => {
-            if (!res.ok) {
-                throw new Error('File not found');
-            }
-
-            return res.text();
-        })
-        .catch(() => starterCode);
+    SimpleIDE.downloadText("project.lua", editor.getValue(), "text/x-lua");
 }
 
 function clearTerminal() {
-    document.getElementById('terminal').innerHTML = '';
+    SimpleIDE.clearTerminal();
 }
 
-function write(text, type = 'log') {
-
-    const term = document.getElementById('terminal');
-
-    const line = document.createElement('div');
-    line.className = type;
-
-    if (typeof text === 'object') {
-        try {
-            line.textContent = JSON.stringify(text, null, 2);
-        } catch {
-            line.textContent = String(text);
-        }
-    } else {
-        line.textContent = String(text);
-    }
-
-    term.appendChild(line);
-    term.scrollTop = term.scrollHeight;
+function write(text, type = "log") {
+    SimpleIDE.writeLine(text, type);
 }
 
 function setRunning(running) {
@@ -721,31 +516,7 @@ async function runCode() {
     });
 }
 
-document.getElementById('textFileInput').addEventListener('change', event => {
-
-    const file = event.target.files[0];
-
-    if (!file) {
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = e => {
-        editor.setValue(e.target.result);
-    };
-
-    reader.readAsText(file);
-});
-
-window.addEventListener('hashchange', async () => {
-
-    const code = await hashProjectLoad();
-
-    if (editor) {
-        editor.setValue(code);
-    }
-});
+SimpleIDE.bindFileInput(document.getElementById('textFileInput'), () => editor);
 
 window.addEventListener('keydown', e => {
     if ((e.key === 'Escape' || e.key === 'Esc') && isRunning) {
