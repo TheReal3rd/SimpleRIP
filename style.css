@@ -2,7 +2,7 @@ body{
     margin:0;
     font-family: Arial, Helvetica, sans-serif;
     background:#000;
-    color:#fff;
+    color:#ffffff;
     display:flex;
     flex-direction:column;
     min-height:100vh;
@@ -13,22 +13,14 @@ html {
     height:100%;
 }
 
-body{
-    background:
-    linear-gradient(#001b029c 1px,transparent 1px),
-    linear-gradient(90deg,#001b029c 1px,transparent 1px), #000000;
-
-    background-size:60px 60px;
-    animation:gridmove 15s linear infinite;
-}
-
-@keyframes gridmove{
-    from{
-        background-position:0 0;
-    }
-    to{
-        background-position:600px 800px;
-    }
+#bgAnimation {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
 }
 
 header{
