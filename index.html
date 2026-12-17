@@ -170,27 +170,28 @@ About: Collection of tools and projects.
     const ctx = canvas.getContext("2d");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+
     let width = 0;
     let height = 0;
     let running = true;
 
-    const F2 = (math.sqrt(3) - 1) / 2;
-    const G2 = (3 - math.sqrt(3)) / 6;
+    const F2 = (Math.sqrt(3) - 1) / 2;
+    const G2 = (3 - Math.sqrt(3)) / 6;
 
     const GRADIENTS = [
-        (1, 1), (-1, 1),
-        (1, -1), (-1,-1),
-        (1, 0), (-1, 0),
-        (0, 1), (0, -1)
-    ]
+        [1, 1], [-1, 1],
+        [1, -1], [-1, -1],
+        [1, 0], [-1, 0],
+        [0, 1], [0, -1]
+    ];
 
     function hash(x, y, seed) {
-        let value = math.imul(x, 374761393);
-        value = (value + math.imul(y, 668265263)) | 0;
-        value = (value + math.imul(seed, 1442695041)) | 0;
-        value = math.imul((value ^ (value >>> 13)), 1274126177);
+        let value = Math.imul(x, 374761393);
+        value = (value + Math.imul(y, 668265263)) | 0;
+        value = (value + Math.imul(seed, 1442695041)) | 0;
+        value = Math.imul((value ^ (value >>> 13)), 1274126177);
         value = value ^ (value >>> 16);
-        return Math.abs(value);
+        return value >>> 0;
     }
 
     function calcContribution(i, j, x, y, seed) {
@@ -211,12 +212,12 @@ About: Collection of tools and projects.
     }
 
     function simplexNoise(x, y, seed){
-        let s = math.imul((x + y),  F2);
+        let s = (x + y) *  F2;
         
-        let i = math.floor(y + s);
-        let j = math.floor(y + s);
+        let i = Math.floor(x + s);
+        let j = Math.floor(y + s);
 
-        let t = math.imul((i, j), G2);
+        let t = (i, j) * G2;
 
         let X0 = i - t;
         let Y0 = j - t;
@@ -242,37 +243,34 @@ About: Collection of tools and projects.
         let n0 = calcContribution(i, j, x0, y0, seed);
         let n1 = calcContribution(i + i1, j + j1, x1, y1, seed);
         let n2 = calcContribution(i + 1, j + 1, x2, y2, seed);
-        return 70 * (n0, n1, n2); // Maybe imul?
+        return 70 * (n0 + n1 + n2);
     }
 
-    /*
+    function clamp(value, minValue, maxValue) {
+        return Math.max(Math.min(value, maxValue), minValue);
+    }
 
-    Simplex noise Pseudocode.
+    function genNoiseMap(width, height, scale, seed) {
+        let noiseMap = [width * height];
+        let index = 0; 
 
-FUNCTION GENERATE_NOISE_MAP(width, height, scale, seed):
+        for(let y = 0; y != height; y++) {
+            for(let x = 0; x != width; x++) {
+                let noise = simplexNoise(x * scale, y * scale, seed);
+                let brightness = (noise + 1) * 127.5;
+                brightness = clamp(brightness, 0, 255);
 
-    CREATE noiseMap(width, height)
+                noiseMap[index] = {
+                    "x" : x,
+                    "y" : y,
+                    "br" : brightness
+                }
+                index += 1;
+            }
+        }
 
-    FOR y = 0 TO height - 1:
-        FOR x = 0 TO width - 1:
-
-            noise = SIMPLEX_NOISE(
-                x * scale,
-                y * scale,
-                seed
-            )
-
-            brightness = (noise + 1) * 127.5
-
-            brightness = CLAMP(brightness, 0, 255)
-
-            noiseMap.SET_PIXEL(x, y, brightness)
-
-        END FOR
-    END FOR
-
-    RETURN noiseMap
-    */
+        return noiseMap;
+    }
 
 
     function resize() {
@@ -290,7 +288,7 @@ FUNCTION GENERATE_NOISE_MAP(width, height, scale, seed):
     function frame() {
         ctx.clearRect(0, 0, width, height);
 
-      // Draw the background animation here.
+        ctx.putImageData(imageData, 0, 0);
 
         if (running) requestAnimationFrame(frame);
     }
@@ -307,6 +305,17 @@ FUNCTION GENERATE_NOISE_MAP(width, height, scale, seed):
 
     resize();
     window.addEventListener("resize", resize);
+
+    noiseMap = genNoiseMap(100, 100, 0.1, 111);
+    console.log(noiseMap);
+
+    const imageData = ctx.createImageData(canvas.width, canvas.height);
+    const i = (20 * canvas.width + 10) * 4; // index for (x=10, y=20)
+    imageData.data[i]     = 255; // R
+    imageData.data[i + 1] = 0;   // G
+    imageData.data[i + 2] = 0;   // B
+    imageData.data[i + 3] = 255; // A
+
 
     if (reduced.matches) {
       running = false;
