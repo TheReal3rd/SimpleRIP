@@ -28,7 +28,6 @@ GET OUT!
 <body>
 <canvas id="bgAnimation" aria-hidden="true"></canvas>
 
-
 <header>
 simple.rip
 </header>
@@ -168,12 +167,19 @@ About: Collection of tools and projects.
  <script>
     const canvas = document.getElementById("bgAnimation");
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.mozImageSmoothingEnabled = false;     // legacy Firefox
+    ctx.webkitImageSmoothingEnabled = false;  // legacy Safari
+    ctx.msImageSmoothingEnabled = false;  
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
+    const PIXEL_SIZE = 8;
 
     let width = 0;
     let height = 0;
     let running = true;
+    let imageData = ctx.createImageData(canvas.width, canvas.height);
+    let noiseOffsetAnim = 0;
+    let frameDelay = Date.now()
 
     const F2 = (Math.sqrt(3) - 1) / 2;
     const G2 = (3 - Math.sqrt(3)) / 6;
@@ -260,11 +266,7 @@ About: Collection of tools and projects.
                 let brightness = (noise + 1) * 127.5;
                 brightness = clamp(brightness, 0, 255);
 
-                noiseMap[index] = {
-                    "x" : x,
-                    "y" : y,
-                    "br" : brightness
-                }
+                noiseMap[index] = brightness
                 index += 1;
             }
         }
@@ -275,21 +277,44 @@ About: Collection of tools and projects.
 
     function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
+        width = Math.ceil(window.innerWidth / PIXEL_SIZE);
+        height = Math.ceil(window.innerHeight / PIXEL_SIZE);
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        
+        imageData = ctx.createImageData(canvas.width, canvas.height);
+        canvas.style.width  = '100vw';
+        canvas.style.height = '100vh';
         //Apply resize changes here.
-
     }
 
     function frame() {
         ctx.clearRect(0, 0, width, height);
 
-        ctx.putImageData(imageData, 0, 0);
+        if(Date.now() - frameDelay >= 50) {
+            frameDelay = Date.now();
+    
+            let noiseMapIndex = noiseOffsetAnim;
+            const data = imageData.data;
+            for(let i = 0; i < data.length; i+=4) {
+                let value = noiseMap[noiseMapIndex];
+                imageData.data[i]     = value; // R
+                imageData.data[i + 1] = value; // G
+                imageData.data[i + 2] = value; // B
+                imageData.data[i + 3] = clamp(noiseMap[noiseMapIndex], 0, Math.random() >= 0.8 ? 60 : 50); // A
 
+                if(noiseMapIndex >= noiseMap.length - 1) {
+                    noiseMapIndex = 0
+                } else {
+                    noiseMapIndex += 1;
+                }
+            }
+            noiseOffsetAnim += 1;
+            if(noiseOffsetAnim >= noiseMap.length - 1) {
+                noiseOffsetAnim = 0;
+            }
+        }
+        ctx.putImageData(imageData, 0, 0);
         if (running) requestAnimationFrame(frame);
     }
 
@@ -306,16 +331,7 @@ About: Collection of tools and projects.
     resize();
     window.addEventListener("resize", resize);
 
-    noiseMap = genNoiseMap(100, 100, 0.1, 111);
-    console.log(noiseMap);
-
-    const imageData = ctx.createImageData(canvas.width, canvas.height);
-    const i = (20 * canvas.width + 10) * 4; // index for (x=10, y=20)
-    imageData.data[i]     = 255; // R
-    imageData.data[i + 1] = 0;   // G
-    imageData.data[i + 2] = 0;   // B
-    imageData.data[i + 3] = 255; // A
-
+    noiseMap = genNoiseMap(500, 500, Math.random() / 1000, Math.floor(Math.random() * 1000));
 
     if (reduced.matches) {
       running = false;
